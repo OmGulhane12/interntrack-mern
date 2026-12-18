@@ -123,6 +123,7 @@ export default function App() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [search, setSearch] = useState('');
+  const searchInput = useRef(null);
   const [status, setStatus] = useState('All');
   const [modal, setModal] = useState(null);
   const [deleting, setDeleting] = useState(null);
@@ -144,6 +145,12 @@ export default function App() {
       (status === 'All' || a.status === status) &&
       (!q || [a.company, a.role].some(value => value.toLowerCase().includes(q))));
   }, [applications, search, status]);
+
+  function clearFilters() {
+    setSearch('');
+    setStatus('All');
+    searchInput.current.focus();
+  }
 
   async function save(data) {
     const edit = modal?.application;
@@ -185,12 +192,23 @@ export default function App() {
         : !loaded ? <section className="panel empty"><h2>Unable to load applications</h2><p>Start the API and MongoDB, then retry.</p></section>
         : <div className="dashboard">
           <section className="panel applications">
-            <div className="panel-heading"><div><h2>Application list</h2><span className="muted">{filtered.length} of {applications.length} applications</span></div></div>
+            <div className="panel-heading"><div>
+              <h2>Application list</h2>
+              <span className="muted" role="status" aria-atomic="true">
+                {filtered.length} of {applications.length} {applications.length === 1 ? 'application' : 'applications'}
+              </span>
+            </div></div>
             <div className="filters">
-              <label className="search"><span>Search</span><input value={search} placeholder="Search company or role" onChange={event => setSearch(event.target.value)} /></label>
-              <label><span>Status</span><select value={status} onChange={event => setStatus(event.target.value)}>
+              <label className="search">
+                <span>Search by company or role</span>
+                <input ref={searchInput} type="search" value={search} onChange={event => setSearch(event.target.value)} />
+              </label>
+              <label><span>Application status</span><select value={status} onChange={event => setStatus(event.target.value)}>
                 <option value="All">All statuses</option>{STATUSES.map(value => <option key={value}>{value}</option>)}
               </select></label>
+              {(search.trim() || status !== 'All') && (
+                <button type="button" className="secondary" onClick={clearFilters}>Clear filters</button>
+              )}
             </div>
             {filtered.length ? <div className="application-list">
               {filtered.map(a => <article className="application-row" key={a._id}>
@@ -207,10 +225,10 @@ export default function App() {
             </div> : <div className="empty">
               <div className="empty-icon" aria-hidden="true">+</div>
               <h3>{applications.length ? 'No matching applications' : 'Your first opportunity awaits'}</h3>
-              <p>{applications.length ? 'Try a different search or status.' : 'Add an application to start tracking your progress.'}</p>
-              <button className="secondary" onClick={() => applications.length ? (setSearch(''), setStatus('All')) : setModal({ application: null })}>
-                {applications.length ? 'Clear filters' : 'Add application'}
-              </button>
+              <p>{applications.length ? 'Try another company or role, change the status, or clear filters to see all applications.' : 'Add an application to start tracking your progress.'}</p>
+              {!applications.length && (
+                <button className="secondary" onClick={() => setModal({ application: null })}>Add application</button>
+              )}
             </div>}
           </section>
           <FollowUps applications={applications} onEdit={openEdit} />
