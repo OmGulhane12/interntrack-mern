@@ -1,0 +1,8 @@
+{
+  "name": "interntrack-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {"dev": "node --watch src/server.js", "start": "node src/server.js", "test": "node --test test/validation.test.js test/api.test.js", "test:db": "node --env-file-if-exists=.env --test test/database.test.js"},
+  "dependencies": {"express": "^5.1.0", "mongoose": "^9.0.0", "dotenv": "^17.2.3"}
+}
