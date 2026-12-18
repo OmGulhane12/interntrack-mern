@@ -1,14 +1,15 @@
-# Initial scaffold verification (18 December 2026)
+# Historical baseline checks
 
-These results describe checks performed on the initial scaffold before the developer's mandatory Code0 activities. They are not a substitute for the candidate's own testing after reviewing and modifying the code.
+These results are for the initial scaffold on 18 December 2026, before the candidate's Code0 development activities.
 
-| Check | Result | Notes |
-| --- | --- | --- |
-| npm ci / dependency installation | PASS | A lockfile was generated using npm install, then npm ci successfully reproduced the installation. |
-| npm test | PASS: 11/11 | Six validation tests and five Express HTTP tests using an in-memory repository. No real DB used in these tests. |
-| npm run build | PASS | Vite compiled the production React assets without a build error. |
-| npm run test:db | SKIPPED | No configured test connection. Attempted local MongoDB startup failed due to restrictions of the test environment. The real Mongoose test is included and must be run against MongoDB locally. |
-| Browser UI and screenshot verification | NOT PERFORMED | Browser executable was unavailable for this test environment; complete the manual workflow in TESTING.md. |
-| Code0 activity verification | NOT PERFORMED | Must be done by the candidate in the Code0 VS Code extension. |
+| Check | Baseline result |
+| --- | --- |
+| Dependency installation | Passed |
+| Automated validation and Express HTTP tests | 11 passed |
+| React production build | Passed |
+| Dedicated MongoDB integration test | Skipped (no configured test URI) |
+| Browser and Code0 verification | Not yet performed at the baseline stage |
 
-Environment for initial tests: Node.js 24.24.0, npm 11.21.3. A real MongoDB instance, final browser workflows, screenshots, and the completed Code0 log remain submission prerequisites.
+Environment for baseline checks: Node.js 24.24.0 and npm 11.21.3.
+
+Subsequent work expanded automated coverage to 22 tests, improved the frontend, and verified manual MongoDB CRUD/persistence locally. See [TESTING.md](TESTING.md) and [CODE0_LOG.md](CODE0_LOG.md) for the later results.

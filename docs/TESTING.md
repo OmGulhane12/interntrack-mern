@@ -1,52 +1,47 @@
-# Developer verification checklist
+# Testing and verification
 
-This checklist is for the final local project, after Code0-assisted changes. Run it again after modifying the source and enter the actual outcome and date.
-
-## Automated checks
+## Automated tests
 
 ```bash
 npm test
 npm run build
+```
+
+On 18 December 2026, the initial scaffold passed 11 tests. Following the Code0-assisted backend validation and HTTP testing work, the candidate independently ran the expanded suite and repeated it after merging into main.
+
+| Suite | Count | Result |
+| --- | ---: | --- |
+| Validation unit tests | 14 | Passed |
+| Express HTTP tests using the in-memory repository | 8 | Passed |
+| Total | 22 | 22 passed, 0 failed, 0 skipped |
+
+The unit tests cover normalized text, required and optional inputs, field types, enum and length limits, MongoDB IDs, leap-year/century dates, malformed and impossible dates, and follow-up ordering. The HTTP tests cover CRUD, invalid JSON and input, missing records, invalid IDs, health/readiness, and selected edge cases. The in-memory repository exercises the actual Express routes but does not verify real MongoDB writes.
+
+Code0 reported a successful production build after the frontend improvements. Browser inspection confirmed that the application loaded with updated search/filter controls.
+
+## Manual local verification
+
+| Scenario | Outcome |
+| --- | --- |
+| Backend health endpoint with MongoDB connected | Verified: status ok |
+| Create a fictional application | Verified in the running UI |
+| Display saved records and update dashboard counts | Verified |
+| Search for a company | Verified in browser screenshot |
+| Clear filters control when search is active | Control observed in browser |
+| Save a test record; restart backend; refresh browser | Candidate confirmed persistence |
+| Update a record's status | Candidate confirmed |
+| Delete test record and refresh | Candidate confirmed |
+| Exhaustive keyboard, screen-reader, and mobile testing | Not fully documented |
+| Backend disconnect/retry from a browser | Not independently documented |
+
+## Dedicated database integration test
+
+```bash
 npm run test:db
 ```
 
-The first command tests validation and Express HTTP routes; it uses an in-memory repository. The second verifies the frontend can build. The third verifies actual MongoDB CRUD using a unique temporary database if TEST_MONGODB_URI is configured.
+The separate `server/test/database.test.js` test uses a genuine Mongoose connection. With a dedicated test MongoDB server configured via `TEST_MONGODB_URI`, it creates a unique temporary database, exercises repository CRUD, and drops only that test database. It is skipped when no test URI is configured. A passing automated run against a real database is not yet documented; manual persistence was verified separately.
 
-## Manual workflow
+## Limitations
 
-| ID | Procedure | Expected result | Your actual result / date |
-| --- | --- | --- | --- |
-| M1 | Open dashboard with empty database | No records, zero metrics, an add button | |
-| M2 | Create a fictional application with required fields | Record appears; metrics update | |
-| M3 | Add an earlier follow-up date than applied date | Form prevents save / server returns 400 | |
-| M4 | Reload the browser, then stop/restart API and reload | Saved records remain because they are in MongoDB | |
-| M5 | Edit status from Applied to Interview | Status and metrics update | |
-| M6 | Search by company/role, filter by status, and clear filters | Matching records only; clear restores all | |
-| M7 | Give an active record a follow-up date | Follow-up visible in order, overdue dates indicated | |
-| M8 | Attempt delete, cancel, then confirm delete | Cancel retains record; confirm removes it | |
-| M9 | Resize browser to 375px width, use keyboard and open/close form | Readable layout with usable controls | |
-| M10 | Stop API and try reloading, restart then retry | Friendly error; retry restores the dashboard | |
-
-## Thunder Client tests
-
-Use these requests against http://127.0.0.1:5000 with Content-Type: application/json. Substitute the _id returned by POST for ID in later requests.
-
-| Method | Path | Body/condition | Expect |
-| --- | --- | --- | --- |
-| GET | /api/health | DB connected | 200 |
-| GET | /api/applications | | 200 |
-| POST | /api/applications | Valid body from README | 201 |
-| POST | /api/applications | Missing company field | 400 |
-| POST | /api/applications | status = "INVALID" | 400 |
-| POST | /api/applications | date = impossible date (e.g. 2026-02-30 in appliedDate) | 400 |
-| GET | /api/applications/ID | Existing ID | 200 |
-| PUT | /api/applications/ID | Valid complete body changed to Interview | 200 |
-| GET | /api/applications/not-an-id | Invalid ID | 400 |
-| DELETE | /api/applications/ID | Existing ID | 204 |
-| GET | /api/applications/ID | Now absent | 404 |
-
-Check your MongoDB collection (applications), using Compass or Atlas Browse Collections, after create, edit, and delete.
-
-## Known limitations and test failures
-
-Record any failed or skipped tests, how they were investigated, corrections, and retest results. Leave unresolved limitations explicitly in the README. Do not claim a database test passed if it was skipped.
+No automated full browser or end-to-end test suite is included. The application is a local, unauthenticated demonstration rather than a production multi-user service. See the main README for more limitations.

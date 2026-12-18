@@ -1,67 +1,70 @@
-# Code0 development experience
+# Code0-assisted development log
 
-**Required by Frigga Cloud:** use Code0 in VS Code during development and document 3–5 specific activities: how it helped, what you independently verified, and final outcome.
+**Project:** InternTrack — MERN internship and job application tracker  
+**Date:** 18 December 2026  
+**Tool:** Code0 VS Code extension (Frigga Cloud)
 
-This is a planning worksheet, **not evidence of completed Code0 use**. No Code0 activity is claimed yet.
+The initial scaffold was prepared with ChatGPT assistance. Subsequent development activities used Code0 in VS Code. The candidate reviewed the proposed plans, approved scoped changes on feature branches, independently verified outcomes, and used GitHub pull requests to integrate changes.
 
-## Install Code0
+## Activity 1 — Backend validation review and unit test coverage
 
-Open VS Code > Extensions (Ctrl+Shift+X), search for Code0 by Frigga, or use the exact official extension listed in the assessment:
+**Provider:** OpenRouter (free model routing)  
+**Files:** `server/src/utils/validation.js`, `server/test/validation.test.js`
 
-https://marketplace.visualstudio.com/items?itemName=frigga.code0
+**Prompt summary:** Review the existing validation and tests, identify gaps around leap years, impossible or malformed dates, same-day/earlier follow-ups, missing fields, and invalid input types. Present a plan before editing.
 
-Open the project folder in VS Code. Complete extension setup/authentication if prompted. Never paste database passwords, tokens, recruiter emails, or other private data into AI prompts. Use .env.example instead of .env.
+**Code0 contribution:** The initial recommendation included additional validation logic. The candidate narrowed the scope to tests and asked Code0 to preserve the existing ISO round-trip date validation unless an actual defect was demonstrated. Code0 added eight unit tests, covering valid and invalid leap years, century dates, impossible dates, malformed formats, same-day follow-ups, incorrectly typed inputs, and missing required fields.
 
-## Suggested activities (select 3–5 and actually perform them)
+**Independent verification:** The candidate ran `npm test`, inspected the changes and commit history, and re-ran the suite after merging the reviewed feature branch.
 
-### Activity 1 — Understand and review the backend
+**Outcome:** No defect was found in the existing date validator. Production validation remained unchanged. The new tests improved edge-case coverage without new dependencies or breaking API changes.
 
-Prompt to Code0:
+## Activity 2 — HTTP API integration testing
 
-> Explain how createApp, the application router, validation, and the Mongoose repository connect in this project. Review edge cases in server/src/utils/validation.js, especially leap dates and follow-up dates. Suggest a small improvement or missing test, with an explanation.
+**Provider:** OpenRouter  
+**File:** `server/test/api.test.js`
 
-Read all suggestions, make any appropriate change yourself or accept a reviewed edit, then run npm test. Add at least one valid leap-day and invalid non-leap-day test if they are not already present. Explain why server-side validation is still required.
+**Prompt summary:** Add a small number of HTTP validation tests while retaining the existing API contract.
 
-### Activity 2 — Improve user experience
+**Code0 contribution:** Added three POST integration tests:
+- Invalid non-leap-year date returns HTTP 400.
+- Same-day follow-up returns HTTP 201.
+- Array supplied for a string field returns HTTP 400.
 
-Prompt to Code0:
+**Independent verification:** The candidate ran the full automated suite and verified 22 passing tests, zero failures, zero skipped tests. The feature branch was cleaned of local tool metadata before creating the reviewed pull request and merging into main.
 
-> Review client/src/App.jsx and styles.css. Suggest a small accessibility or usability improvement for the application form, status search, or filter on a mobile screen. Show the relevant code changes and explain why they are needed.
+**Outcome:** Validation and HTTP test coverage increased from 11 baseline tests to 22. These HTTP tests use an injected in-memory repository rather than a live MongoDB connection.
 
-Review the change, implement only what you understand, run npm run build, and check keyboard/navigation behavior and mobile layout in browser DevTools. Describe the before/after result.
+## Activity 3 — React search and filtering usability
 
-### Activity 3 — Debug and verify APIs
+**Provider:** Codex  
+**Files:** `client/src/App.jsx`, `client/src/styles.css`
 
-Prompt to Code0:
+**Prompt summary:** Improve search/filter usability and accessibility: show clear filters when active, improve label and keyboard behavior, improve mobile control layout, and clarify no-match feedback. Preserve the existing design and CRUD/API functionality.
 
-> Review the POST and PUT /api/applications routes and existing server/test/api.test.js. Identify one missing HTTP test for malformed or invalid requests, and propose a test using the existing architecture. Explain the expected status code and response.
+**Code0 contribution:** Added filter labels, clear filters, focus restoration, live result counts, improved no-match guidance, and responsive control styling. The two implementation tasks were completed after plan approval.
 
-Add/test the proposed case, run npm test, and send the same request through Thunder Client or your terminal. Record the actual status and response. Do not claim a bug fix unless you observed the problem and verified the fix.
+**Independent verification:** Code0 reported successful `npm run build` executions. The candidate inspected the updated search and active-filter controls in the running browser and pushed the reviewed frontend changes.
 
-### Activity 4 — Database integration
+**Outcome:** The dashboard retains the original workflow and has more usable filter controls. Comprehensive keyboard, screen-reader, and mobile-browser testing was not recorded as completed by Code0.
 
-Prompt to Code0:
+## Activity 4 — Mongoose repository review and persistence verification
 
-> Explain server/src/models/application.js, including how Mongoose stores and updates records and how the isolated database test works. Review the database test and suggest a way to verify persistence after restarting the API without risking existing records.
+**Provider:** Codex  
+**Files reviewed:** `server/src/models/application.js`, `server/test/database.test.js`
 
-Use a local or dedicated test MongoDB database. Run npm run test:db with TEST_MONGODB_URI configured. Add a record, restart the API, refresh the UI, and verify it persists. Explain why the test uses an isolated database.
+**Prompt summary:** Explain MongoDB/Mongoose create, read, update, delete, timestamps and persistence; review the existing integration test and recommend a safe procedure for verifying persistence after a backend restart. Do not connect to the database, modify files, or access credentials.
 
-### Optional activity 5 — Review/refactoring
+**Code0 contribution:** Reviewed the repository and the isolated database test, explained the application data lifecycle, identified the need to send a complete PUT payload, and distinguished static code review from actual database execution.
 
-Prompt to Code0:
+**Independent verification:** The candidate tested the live application using fictional sample applications, restarted the backend, refreshed the dashboard, updated a status, deleted the test record, and confirmed the results.
 
-> Review the client API helper for network failures and unexpected responses. Propose a small maintainable improvement with an explanation and a reproducible way to verify it.
+**Outcome:** Manual MongoDB-backed CRUD and persistence were confirmed. The review itself did not connect to the database or change production files. An automated passing run of the dedicated real-MongoDB test has not been documented.
 
-Test by stopping the backend, attempting a request, restarting the backend, and retrying. Record only what actually happened.
+## Development tool troubleshooting
 
-## Actual evidence log (complete this yourself)
+During setup, Copilot CLI installation and authorization errors prevented the original provider from processing requests. OpenRouter was used successfully for backend activities; after reaching its free-model request limit, Codex CLI was installed and authenticated. A Windows sandbox setup issue was resolved by selecting the supported elevated sandbox configuration. The extension remained Code0 for all four documented development tasks. No API keys or database credentials were included in the public source.
 
-| Date | Task and Code0 prompt | What Code0 suggested / how it helped | What I independently verified | Final outcome / files changed / screenshot or commit |
-| --- | --- | --- | --- | --- |
-| Pending | | | | |
-| Pending | | | | |
-| Pending | | | | |
-| Pending | | | | |
-| Optional | | | | |
+## Evidence
 
-Remove unused rows. Do not copy hypothetical outcomes as real evidence. Include screenshots of your own Code0 interactions if useful; review screenshots for private information before adding them to your public repository. The email requires a written record, not fabricated screenshots. Add the final summary to README.md or link to the completed log from its AI section and include the 3–5 tasks clearly there.
+The README and testing document summarize verified results. Relevant pull requests and commits are available in the repository history. Screenshots of Code0 plans and outcomes may also be included in the screenshots directory after checking that they contain no secrets or private account information.
