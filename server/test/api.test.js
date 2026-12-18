@@ -93,3 +93,23 @@ test('health succeeds when repository is ready', async t => {
   const send = await withServer(t);
   assert.deepEqual(await send('/api/health'), { status: 200, body: { status: 'ok' } });
 });
+test('rejects POST with invalid non-leap-year date', async t => {
+  const send = await withServer(t);
+  const path = '/api/applications';
+  const response = await send(path, 'POST', { ...valid, appliedDate: '2023-02-29' });
+  assert.equal(response.status, 400);
+  assert.ok(response.body.errors.appliedDate);
+});
+test('accepts POST with same-day follow-up date', async t => {
+  const send = await withServer(t);
+  const path = '/api/applications';
+  const response = await send(path, 'POST', { ...valid, followUpDate: '2026-12-18' });
+  assert.equal(response.status, 201);
+});
+test('rejects POST with array in string field', async t => {
+  const send = await withServer(t);
+  const path = '/api/applications';
+  const response = await send(path, 'POST', { ...valid, role: ['array', 'value'] });
+  assert.equal(response.status, 400);
+  assert.ok(response.body.errors.role);
+});
